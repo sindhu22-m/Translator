@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Language Translator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Nunito&display=swap" rel="stylesheet">
+    {% load static %}
+    <style>
+        body {
+            font-family: 'Pacifico', cursive;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: none;
+            /* Prevent scroll unless content overflows */
+            position: relative;
+        }
+
+        .background-blur {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white url("{% static 'main/language1.jpg' %}") no-repeat center center fixed;
+            background-size: contain;
+            filter: none;
+            z-index: -1;
+            opacity: 0.9;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 30px 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, rgb(230, 212, 141), #97d3b3);
+            position: relative;
+            z-index: 1;
+            overflow-y: auto;
+        }
+
+
+        .container:hover {
+            box-shadow: 0 15px 40px black, 0 5px 20px white;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            margin-top: 10px;
+            color: #46095f;
+            font-family: 'pacifio', cursive;
+            font-size: 48px;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"], select {
+            width: 90%;
+            padding: 10px;
+            margin-top: 18px;
+            margin-bottom: 18px;
+            border: 1px solid #f0a0a0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 90%;
+            background-color: #2b267e;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 15px;
+            font-family: 'Lato', sans-serif;
+        }
+
+        button:hover {
+            background-color: #42075e;
+        }
+
+        .result, .history {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .result p {
+            background: #d2dee6;
+            padding: 10px;
+            border-radius: 5px;
+            color: #46555e;
+            width: 90%;
+        }
+
+        .history ul {
+            padding-left: 20px;
+        }
+
+        .history li {
+            margin-bottom: 5px;
+        }
+
+        /* Theme styles */
+        .theme-hindi {
+            background-color: #e3a3a3 !important;
+            color: #db0d0d;
+            font-family: 'Mangal', sans-serif;
+        }
+
+        .theme-kannada {
+            background-color: #a4b5cf !important;
+            color: #003366;
+            font-family: 'Noto Sans Kannada', sans-serif;
+        }
+
+        .theme-tamil {
+            background-color: #f9bd94 !important;
+            color: #054c0f;
+            font-family: 'Latha', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="{% if language == 'Hindi' %}theme-hindi{% elif language == 'Kannada' %}theme-kannada{% elif language == 'Tamil' %}theme-tamil{% endif %}">
+    <div class="background-blur"></div>
+    <div class="container">
+        <h2>Translator</h2>
+        {% if user.is_authenticated %}
+            <p style="text-align: left; font-size: 16px; font-weight: bold; margin-top: 0; color: #60386d;">
+                Welcome, {{ user.username }}
+            </p>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="translate" placeholder="Enter text" required>
+            <select name="language" id="language-select" required>
+                <option value="">Select language</option>
+                <option value="Hindi" {% if language == 'Hindi' %}selected{% endif %}>Hindi</option>
+                <option value="Kannada" {% if language == 'Kannada' %}selected{% endif %}>Kannada</option>
+                <option value="Tamil" {% if language == 'Tamil' %}selected{% endif %}>Tamil</option>
+            </select>
+            <button type="submit">Translate</button>
+        </form>
+
+        <div class="result">
+            <p><strong>Translated:</strong> {{ translated }}</p>
+        </div>
+
+        <div class="history">
+            <h4>Last 10 Translations</h4>
+            <ul>
+                {% for item in history %}
+                <li><strong>{{ item.original_text }}</strong> → {{ item.translated_text }} ({{ item.language|title }})</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'logout' %}" style="margin-top: 30px; text-align: center;">
+                {% csrf_token %}
+                <button type="submit" style="
+                    padding: 8px 20px;
+                    background-color: #631e7a;
+                    color: white;
+                    border: none;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-weight: bold;
+                    font-size: 14px;
+                    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+                    width: auto;
+
+                ">Logout</button>
+            </form>
+        {% endif %}
+
+    </div>
+
+    <script>
+        // Optional: JS to apply theme immediately on language change
+        const select = document.getElementById('language-select');
+        select.addEventListener('change', function () {
+            document.body.classList.remove('theme-hindi', 'theme-kannada', 'theme-tamil');
+            if (this.value === 'Hindi') {
+                document.body.classList.add('theme-hindi');
+            } else if (this.value === 'Kannada') {
+                document.body.classList.add('theme-kannada');
+            } else if (this.value === 'Tamil') {
+                document.body.classList.add('theme-tamil');
+            }
+        });
+    </script>
+</body>
+</html>

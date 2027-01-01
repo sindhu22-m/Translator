@@ -1,0 +1,23 @@
+# Python virtual environments & cache
+myproject/
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite database (local users and translation history)
+db.sqlite3
+db.sqlite3-journal
+
+# IDE & OS files
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment variables
+.env
